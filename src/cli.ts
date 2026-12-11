@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { consumptionPer100Km, drivingHours, serviceDue, shortestTripByVehicle, tripsByVehicle } from "./fleet.ts";
+import { consumptionPer100Km, drivingHours, serviceDue, shortestTripByVehicle, shortestTripLine, tripsByVehicle } from "./fleet.ts";
 import type { Trip, Vehicle } from "./types.ts";
 
 // Usage: node src/cli.ts <data.json>   (data: { vehicles: Vehicle[], trips: Trip[] })
@@ -18,10 +18,5 @@ for (const { vehicle, kmLeft } of serviceDue(data.vehicles, data.trips)) {
 }
 const shortest = shortestTripByVehicle(data.trips);
 for (const vehicle of data.vehicles) {
-  const trip = shortest.get(vehicle.id);
-  console.log(
-    trip
-      ? `shortest trip ${vehicle.id}: ${trip.distanceKm.toFixed(1)} km on ${new Date(trip.startedAt).toISOString().slice(0, 10)}`
-      : `shortest trip ${vehicle.id}: no trips`,
-  );
+  console.log(shortestTripLine(vehicle.id, shortest.get(vehicle.id)));
 }

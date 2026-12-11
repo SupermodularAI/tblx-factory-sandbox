@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { consumptionPer100Km, drivingHours, kmToService, latestOdometer, serviceDue, shortestTripByVehicle, tripsByVehicle } from "../src/fleet.ts";
+import { consumptionPer100Km, drivingHours, kmToService, latestOdometer, serviceDue, shortestTripByVehicle, shortestTripLine, tripsByVehicle } from "../src/fleet.ts";
 import type { Trip, Vehicle } from "../src/types.ts";
 
 const trip = (over: Partial<Trip> = {}): Trip => ({
@@ -72,4 +72,16 @@ test("shortest trip tie on distance goes to the earlier trip", () => {
 
 test("shortest trip map is empty with no trips", () => {
   assert.equal(shortestTripByVehicle([]).size, 0);
+});
+
+test("shortest trip line shows distance to 1 decimal and the start date", () => {
+  assert.equal(shortestTripLine("V1", trip({ distanceKm: 50, startedAt: "2026-10-02T08:00:00Z" })), "shortest trip V1: 50.0 km on 2026-10-02");
+});
+
+test("shortest trip line shows no trips for a vehicle without trips", () => {
+  assert.equal(shortestTripLine("V1", undefined), "shortest trip V1: no trips");
+});
+
+test("shortest trip line does not throw on an unparsable start time", () => {
+  assert.equal(shortestTripLine("V1", trip({ distanceKm: 50, startedAt: "not-a-date" })), "shortest trip V1: 50.0 km on not-a-date");
 });
