@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { consumptionPer100Km, drivingHours, kmToService, latestOdometer, serviceDue, tripsByVehicle } from "../src/fleet.ts";
+import { consumptionPer100Km, drivingHours, kmToService, latestOdometer, serviceDue, tripsByVehicle, vehicleAgeYears } from "../src/fleet.ts";
 import type { Trip, Vehicle } from "../src/types.ts";
 
 const trip = (over: Partial<Trip> = {}): Trip => ({
@@ -46,4 +46,16 @@ test("service due lists vehicles within the margin, most urgent first", () => {
   const vehicles = [vehicle(), vehicle({ id: "V2", serviceIntervalKm: 10_000 }), vehicle({ id: "V3", serviceIntervalKm: 1100 })];
   const trips = [trip(), trip({ vehicleId: "V2" }), trip({ vehicleId: "V3" })];
   assert.deepEqual(serviceDue(vehicles, trips).map((d) => [d.vehicle.id, d.kmLeft]), [["V3", 100], ["V1", 500]]);
+});
+
+test("vehicle age is the given year minus the registration year", () => {
+  assert.equal(vehicleAgeYears(vehicle({ registrationYear: 2019 }), 2026), 7);
+});
+
+test("vehicle age is undefined without a registration year", () => {
+  assert.equal(vehicleAgeYears(vehicle(), 2026), undefined);
+});
+
+test("vehicle age is 0 when registered in the given year", () => {
+  assert.equal(vehicleAgeYears(vehicle({ registrationYear: 2026 }), 2026), 0);
 });

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { consumptionPer100Km, drivingHours, serviceDue, tripsByVehicle } from "./fleet.ts";
+import { consumptionPer100Km, drivingHours, serviceDue, tripsByVehicle, vehicleAgeYears } from "./fleet.ts";
 import type { Trip, Vehicle } from "./types.ts";
 
 // Usage: node src/cli.ts <data.json>   (data: { vehicles: Vehicle[], trips: Trip[] })
@@ -15,4 +15,9 @@ for (const [id, trips] of tripsByVehicle(data.trips)) {
 }
 for (const { vehicle, kmLeft } of serviceDue(data.vehicles, data.trips)) {
   console.log(`service ${kmLeft < 0 ? "OVERDUE" : "due"}: ${vehicle.id} (${kmLeft} km)`);
+}
+const year = new Date().getUTCFullYear();
+for (const vehicle of data.vehicles) {
+  const age = vehicleAgeYears(vehicle, year);
+  console.log(`age ${vehicle.id}: ${age === undefined ? "unknown" : `${age} years`}`);
 }
