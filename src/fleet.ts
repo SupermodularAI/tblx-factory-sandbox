@@ -40,6 +40,12 @@ export function kmToService(vehicle: Vehicle, odometerKm: number): number {
   return vehicle.lastServiceKm + vehicle.serviceIntervalKm - odometerKm;
 }
 
+/** Age in whole years in `year`; undefined when the vehicle has no registration year. */
+export function vehicleAgeYears(vehicle: Vehicle, year: number): number | undefined {
+  if (vehicle.registrationYear === undefined) return undefined;
+  return year - vehicle.registrationYear;
+}
+
 /** Vehicles whose next service is due within `marginKm`, most urgent first. */
 export function serviceDue(vehicles: Vehicle[], trips: Trip[], marginKm = 1000): Array<{ vehicle: Vehicle; kmLeft: number }> {
   const due: Array<{ vehicle: Vehicle; kmLeft: number }> = [];

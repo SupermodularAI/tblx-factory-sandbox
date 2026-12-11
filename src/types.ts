@@ -5,6 +5,8 @@ export interface Vehicle {
   lastServiceKm: number;
   /** Service interval for this model, in km. */
   serviceIntervalKm: number;
+  /** Year the vehicle was first registered; absent when unknown. */
+  registrationYear?: number;
 }
 
 export interface Trip {
