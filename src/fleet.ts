@@ -25,6 +25,31 @@ export function tripsByVehicle(trips: Trip[]): Map<string, Trip[]> {
   return out;
 }
 
+/**
+ * Shortest trip (by distance) per vehicle id; on a tie the earlier trip wins. Vehicles without trips are absent.
+ * An unparsable `startedAt` makes `Date.parse` return NaN, so that tie-break is false and input order decides.
+ */
+export function shortestTripByVehicle(trips: Trip[]): Map<string, Trip> {
+  const out = new Map<string, Trip>();
+  for (const trip of trips) {
+    const best = out.get(trip.vehicleId);
+    if (
+      best === undefined ||
+      trip.distanceKm < best.distanceKm ||
+      (trip.distanceKm === best.distanceKm && Date.parse(trip.startedAt) < Date.parse(best.startedAt))
+    ) {
+      out.set(trip.vehicleId, trip);
+    }
+  }
+  return out;
+}
+
+/** Report line for a vehicle's shortest trip: distance to 1 decimal and the start date (YYYY-MM-DD), or "no trips". */
+export function shortestTripLine(vehicleId: string, trip: Trip | undefined): string {
+  if (trip === undefined) return `shortest trip ${vehicleId}: no trips`;
+  return `shortest trip ${vehicleId}: ${trip.distanceKm.toFixed(1)} km on ${trip.startedAt.slice(0, 10)}`;
+}
+
 /** Latest odometer reading seen for a vehicle, or undefined when it has no trips. */
 export function latestOdometer(trips: Trip[], vehicleId: string): number | undefined {
   let latest: number | undefined;
